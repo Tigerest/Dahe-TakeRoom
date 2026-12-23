@@ -1,0 +1,32 @@
+<Window x:Class="TakeRoom.LyricWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ WindowStyle="None" ResizeMode="CanResize" Background="#101318" Foreground="{StaticResource Ink}" FontFamily="{StaticResource Ui}"
+ Title="大河录歌房 · 提词器" FontSize="14" Width="972" Height="545" MinWidth="760" MinHeight="310"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" AllowDrop="True" Topmost="True">
+ <WindowChrome.WindowChrome><WindowChrome CaptionHeight="50" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
+ <Border x:Name="Frame" Background="#101318" BorderBrush="#39414E" BorderThickness="1" Padding="14,0">
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/><RowDefinition Height="63"/></Grid.RowDefinitions>
+   <DockPanel Margin="4,0,0,0">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+     <Button x:Name="PinBtn" Style="{StaticResource Clear}" Click="Pin" Content="已置顶" Foreground="{StaticResource Mint}" Margin="0,0,12,0"/>
+     <Button x:Name="MaxBtn" Style="{StaticResource IconBtn}" FontSize="13" Content="&#xE922;" Click="Maximize" ToolTip="最大化 / 还原"/>
+     <Button Style="{StaticResource IconBtn}" FontSize="13" Content="&#xE8BB;" Click="Return" ToolTip="回到录音台"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+     <Path Data="M0,8 V14 M5,4 V18 M10,0 V22 M15,6 V16 M20,8 V14" Stroke="#FF7968" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="3,0,14,0"/>
+     <TextBlock x:Name="SongName" MaxWidth="370" FontWeight="Bold" FontSize="16"/>
+     <TextBlock x:Name="Phase" Foreground="{StaticResource Mint}" FontSize="13" Margin="17,0,0,0"/>
+    </StackPanel>
+   </DockPanel>
+   <ContentControl x:Name="Host" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Focusable="False"/>
+   <Grid Grid.Row="2" Margin="4,0">
+    <StackPanel Orientation="Horizontal">
+     <Button x:Name="Play" FontFamily="{StaticResource Icons}" Content="&#xE768;" Width="46" Height="36" Padding="0"/>
+     <Button x:Name="Record" Style="{StaticResource Accent}" Content="开始录音" Height="36" Width="105" Margin="10,0,0,0"/>
+    </StackPanel>
+    <TextBlock x:Name="Timer" FontFamily="{StaticResource Mono}" FontSize="21" HorizontalAlignment="Center"/>
+    <TextBlock Text="↑ ↓  翻句      F  跟随      R  录音" FontSize="12" Foreground="{StaticResource Dim}" HorizontalAlignment="Right"/>
+   </Grid>
+  </Grid>
+ </Border>
+</Window>

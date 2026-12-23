@@ -1,0 +1,224 @@
+<Window x:Class="TakeRoom.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:TakeRoom"
+ Title="大河录歌房" Width="1192" Height="800" MinWidth="1010" MinHeight="660" Background="#101318"
+ Foreground="{StaticResource Ink}" FontFamily="{StaticResource Ui}" FontSize="14" WindowStartupLocation="CenterScreen"
+ WindowStyle="None" ResizeMode="CanResize" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True"
+ AllowDrop="True" Drop="FileDropped" DragOver="FileOver" PreviewKeyDown="Shortcut" Closing="BeforeClose" Loaded="OnLoad">
+ <WindowChrome.WindowChrome>
+  <WindowChrome CaptionHeight="34" GlassFrameThickness="0" ResizeBorderThickness="6" CornerRadius="0" UseAeroCaptionButtons="False"/>
+ </WindowChrome.WindowChrome>
+ <Border x:Name="Frame" Background="#101318" BorderBrush="#303640" BorderThickness="1">
+ <Grid>
+  <Grid.ColumnDefinitions><ColumnDefinition Width="238"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Border Background="#191D24" BorderBrush="#292F38" BorderThickness="0,0,1,0">
+   <Grid Margin="16,0">
+    <Grid.RowDefinitions><RowDefinition Height="91"/><RowDefinition Height="42"/><RowDefinition Height="64"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+     <Border CornerRadius="13" Width="44" Height="44">
+      <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint=".7,1"><GradientStop Color="#FF9F81"/><GradientStop Color="#FF695E" Offset="1"/></LinearGradientBrush></Border.Background>
+      <Path Data="M0,10 V16 M6,5 V21 M12,0 V26 M18,7 V19 M24,10 V16" Stroke="#29191C" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+     </Border>
+     <StackPanel Margin="13,0,0,0"><TextBlock Text="大河录歌房" FontSize="21" FontWeight="Bold"/><TextBlock Text="DAHE  /  TAKE ROOM" FontFamily="Segoe UI Semibold" Foreground="#949EAD" FontSize="10" Margin="1,2,0,0"/></StackPanel>
+    </StackPanel>
+    <Grid Grid.Row="1" x:Name="Imports"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="68"/></Grid.ColumnDefinitions>
+     <Button Click="ImportSong" Background="#F0F1F4" Foreground="#191C22" FontWeight="Bold" FontSize="14" ToolTip="打开伴奏文件，或直接拖入窗口   Ctrl + O">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" FontSize="14" Margin="0,0,8,0"/><TextBlock Text="导入伴奏"/></StackPanel>
+     </Button>
+     <Button Grid.Column="1" Margin="8,0,0,0" Content="清唱" Click="Acapella" ToolTip="不播放伴奏，直接录人声" FontSize="14" Padding="4"/>
+    </Grid>
+    <Grid Grid.Row="2" Margin="6,14,0,0">
+     <TextBlock Text="我的歌曲" FontWeight="Bold" Foreground="{StaticResource Dim}" FontSize="13"/>
+     <Button x:Name="RefreshSongs" Style="{StaticResource IconBtn}" Content="&#xE72C;" ToolTip="刷新歌曲和后期文件夹" HorizontalAlignment="Right" Click="ReloadSongs" FontSize="13"/>
+    </Grid>
+    <ListBox Grid.Row="3" x:Name="Songs" SelectionChanged="SongChanged">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <Grid Height="64" Margin="9,0">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="50"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Width="39" Height="39" CornerRadius="9" HorizontalAlignment="Left" Background="{Binding CoverColor}">
+         <Grid ClipToBounds="True">
+          <Ellipse Width="31" Height="31" Stroke="#2FFFFFFF" StrokeThickness="1"/>
+          <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center"/>
+         </Grid>
+        </Border>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+         <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" ToolTip="{Binding Name}"/>
+         <TextBlock Text="{Binding Subtitle}" Margin="0,5,0,0" FontSize="12" Foreground="{StaticResource Dim}"/>
+        </StackPanel>
+       </Grid>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="4" Margin="0,8,0,12">
+     <Border Height="1" Background="#323843" Margin="4,0,4,10"/>
+     <Button x:Name="InstallSkillBtn" Height="38" Foreground="{StaticResource Mint}" Background="#1C3733" HorizontalContentAlignment="Left" Click="InstallSkill" ToolTip="为本机 Codex 安装配词、选段和混音工具，已有版本会备份">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE943;" Margin="0,0,10,0"/><TextBlock Text="Codex Skill 安装" FontWeight="SemiBold" FontSize="14"/></StackPanel>
+     </Button>
+     <Button x:Name="UpdateBtn" Style="{StaticResource Clear}" Height="38" HorizontalContentAlignment="Stretch" Click="CheckUpdate" ToolTip="从 GitHub 检查并下载新版大河录歌房">
+      <DockPanel><TextBlock Style="{StaticResource Glyph}" Text="&#xE895;" Margin="0,0,12,0"/><TextBlock Text="检查更新" FontSize="14"/><TextBlock x:Name="VersionLabel" HorizontalAlignment="Right" Foreground="{StaticResource Dim}" FontSize="12"/></DockPanel>
+     </Button>
+     <Button Style="{StaticResource Clear}" Click="OpenLibrary" HorizontalContentAlignment="Left" Height="40">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8B7;" Margin="0,0,12,0"/><TextBlock Text="打开录音库" FontSize="14"/></StackPanel>
+     </Button>
+     <Button Style="{StaticResource Clear}" Click="Help" HorizontalContentAlignment="Left" Height="40">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE897;" Margin="0,0,12,0"/><TextBlock Text="用法与快捷键" FontSize="14"/></StackPanel>
+     </Button>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <Grid Grid.Column="1">
+   <Grid.RowDefinitions><RowDefinition Height="34"/><RowDefinition/><RowDefinition Height="41"/></Grid.RowDefinitions>
+   <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" WindowChrome.IsHitTestVisibleInChrome="True" Margin="0,1,5,0">
+    <Button Style="{StaticResource IconBtn}" Content="&#xE921;" Width="42" FontSize="12" Click="Minimize" ToolTip="最小化"/>
+    <Button x:Name="MaxBtn" Style="{StaticResource IconBtn}" Content="&#xE922;" Width="42" FontSize="12" Click="Maximize" ToolTip="最大化 / 还原"/>
+    <Button Style="{StaticResource IconBtn}" Content="&#xE8BB;" Width="42" FontSize="12" Click="CloseWindow" ToolTip="关闭"/>
+   </StackPanel>
+   <Grid Grid.Row="1" Margin="28,0">
+    <Grid.RowDefinitions>
+     <RowDefinition Height="62"/><RowDefinition Height="43"/><RowDefinition Height="41"/>
+     <RowDefinition x:Name="WaveRow" Height="1.35*" MinHeight="184" MaxHeight="370"/><RowDefinition Height="84"/>
+     <RowDefinition Height="54"/><RowDefinition Height="*" MinHeight="78"/>
+    </Grid.RowDefinitions>
+    <DockPanel LastChildFill="True" Margin="0,0,0,9">
+     <Button x:Name="FolderBtn" Style="{StaticResource Clear}" DockPanel.Dock="Right" Click="OpenSong">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xED25;" Margin="0,0,8,0"/><TextBlock Text="歌曲文件夹"/></StackPanel>
+     </Button>
+     <Button x:Name="PromptBtn" AutomationProperties.Name="提词器" DockPanel.Dock="Right" Margin="0,0,10,0" Height="35" Click="ShowLyrics" Background="#1C3733" Foreground="{StaticResource Mint}" ToolTip="显示或收起歌词   L    ·    置顶大字窗   F11">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8D2;" Margin="0,0,7,0"/><TextBlock Text="提词器" FontWeight="Bold"/></StackPanel>
+     </Button>
+     <Button x:Name="OriginalBtn" AutomationProperties.Name="添加原唱" Style="{StaticResource Clear}" DockPanel.Dock="Right" Click="AddOriginal" Margin="0,0,9,0" Foreground="#CFB5FF" ToolTip="添加歌手原唱作为参考，支持音频和视频">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Text="&#xE710;" Margin="0,0,6,0"/><TextBlock Text="添加原唱"/></StackPanel>
+     </Button>
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <TextBlock x:Name="TitleText" FontSize="27" FontWeight="Bold" Text="开始录歌" MaxWidth="238"/>
+      <Button x:Name="RenameBtn" Style="{StaticResource IconBtn}" Click="RenameSong" Content="&#xE70F;" Margin="7,4,8,0" ToolTip="修改显示名称"/>
+      <Border Padding="10,5" Background="#202A2A" VerticalAlignment="Center" CornerRadius="12" x:Name="ModePill" Margin="0,5,0,0">
+       <StackPanel Orientation="Horizontal"><Ellipse Width="6" Height="6" Fill="{Binding Foreground,ElementName=ModeText}" Margin="0,0,6,0"/><TextBlock x:Name="ModeText" Text="准备就绪" Foreground="{StaticResource Mint}" FontSize="12"/></StackPanel>
+      </Border>
+     </StackPanel>
+    </DockPanel>
+    <Grid Grid.Row="1">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="1.12*"/><ColumnDefinition Width="114"/><ColumnDefinition Width="75"/><ColumnDefinition Width="46"/><ColumnDefinition/><ColumnDefinition Width="38"/></Grid.ColumnDefinitions>
+     <TextBlock Style="{StaticResource Glyph}" Text="&#xE720;" FontSize="18" HorizontalAlignment="Left" Foreground="{StaticResource Dim}"/>
+     <ComboBox x:Name="Input" Grid.Column="1" DisplayMemberPath="Name" SelectionChanged="InputChanged" ToolTip="{Binding SelectedItem.Name,RelativeSource={RelativeSource Self}}"/>
+     <ComboBox x:Name="Channels" Grid.Column="2" Margin="7,0,0,0" DisplayMemberPath="Name" SelectionChanged="ChannelChanged" ToolTip="声卡上麦克风接在哪一路，就选哪一路"/>
+     <Button Grid.Column="3" x:Name="TestBtn" Content="试麦" Height="36" Margin="7,0,0,0" Click="TestMic" ToolTip="只看麦克风电平，不保存声音"/>
+     <TextBlock Grid.Column="4" Style="{StaticResource Glyph}" Text="&#xE7F6;" FontSize="18" Foreground="{StaticResource Dim}"/>
+     <ComboBox x:Name="Output" Grid.Column="5" DisplayMemberPath="Name" SelectionChanged="OutputChanged" ToolTip="{Binding SelectedItem.Name,RelativeSource={RelativeSource Self}}"/>
+     <Button Grid.Column="6" x:Name="RefreshAudio" Style="{StaticResource IconBtn}" Click="RefreshDevices" Content="&#xE72C;" ToolTip="刷新输入和输出设备" HorizontalAlignment="Right"/>
+    </Grid>
+    <Grid Grid.Row="2" Margin="2,0,2,6">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="76"/><ColumnDefinition/><ColumnDefinition Width="98"/></Grid.ColumnDefinitions>
+     <TextBlock x:Name="MeterLabel" Text="输入电平" Foreground="{StaticResource Dim}" FontSize="12"/>
+     <Grid x:Name="Meter" Grid.Column="1" Height="7">
+      <Border CornerRadius="3" Background="#2B313C"/>
+      <Border x:Name="MeterBar" CornerRadius="3" HorizontalAlignment="Left" Width="0" Background="{StaticResource Mint}"/>
+      <Border Width="2" Background="#A48850" HorizontalAlignment="Left" x:Name="WarnMark"/>
+      <Border Width="2" Background="#B25C54" HorizontalAlignment="Left" x:Name="HotMark"/>
+     </Grid>
+     <TextBlock Grid.Column="2" x:Name="DbValue" Text="— dBFS" HorizontalAlignment="Right" Foreground="{StaticResource Dim}" FontFamily="{StaticResource Mono}" FontSize="12"/>
+    </Grid>
+    <Border Grid.Row="3" Background="#191E25" BorderThickness="1" BorderBrush="#303742" CornerRadius="13" Padding="1,1,10,1">
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="145"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="22"/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+      <TextBlock Margin="15,4,0,0" Text="试听音量" FontSize="11" Foreground="{StaticResource Muted}"/>
+      <StackPanel Margin="15,0,15,0" VerticalAlignment="Center" Grid.Row="1">
+       <Grid><TextBlock x:Name="MusicLabel" Text="伴奏" Foreground="{StaticResource Mint}" FontWeight="Bold"/>
+        <TextBlock x:Name="MusicDB" FontSize="12" Foreground="{StaticResource Dim}" FontFamily="{StaticResource Mono}" HorizontalAlignment="Right"/></Grid>
+       <Slider x:Name="Music" Foreground="{StaticResource Mint}" Maximum="6" Value="-9" Margin="0,9,0,0" ValueChanged="GainChanged" ToolTip="调整耳机中的伴奏和试听音量，拉到最左静音"/>
+      </StackPanel>
+      <Border Grid.Row="2" BorderBrush="#2B3038" BorderThickness="0,1,0,0"/>
+      <StackPanel Margin="15,0,15,0" Grid.Row="2" VerticalAlignment="Center">
+       <Grid>
+        <TextBlock Text="人声" Foreground="{StaticResource Coral}" FontWeight="Bold"/>
+        <TextBlock x:Name="VoiceDB" Foreground="{StaticResource Dim}" FontFamily="{StaticResource Mono}" FontSize="12" HorizontalAlignment="Right"/>
+       </Grid>
+       <Slider x:Name="Voice" Foreground="{StaticResource Coral}" Value="0" Margin="0,9,0,0" ValueChanged="GainChanged" ToolTip="仅调整回放音量，原始人声始终按声卡输入保存"/>
+      </StackPanel>
+      <local:Timeline Grid.Column="1" Grid.RowSpan="3" x:Name="Wave"/>
+      <TextBlock x:Name="EmptyMusic" Text="拖入伴奏文件，或点左侧「清唱」" Grid.Row="1" Grid.Column="1" Foreground="{StaticResource Dim}" HorizontalAlignment="Center" IsHitTestVisible="False"/>
+      <TextBlock x:Name="EmptyVoice" Text="录音后，这里会显示人声波形" Grid.Row="2" Grid.Column="1" Foreground="{StaticResource Muted}" HorizontalAlignment="Center" IsHitTestVisible="False"/>
+      <Border Grid.RowSpan="3" Grid.Column="1" x:Name="Countdown" Background="#BB101317" Visibility="Collapsed">
+       <TextBlock x:Name="CountText" FontFamily="{StaticResource Mono}" FontSize="66" FontWeight="Bold" Foreground="{StaticResource Coral}" HorizontalAlignment="Center"/>
+      </Border>
+     </Grid>
+    </Border>
+    <Grid Grid.Row="4">
+     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+      <Button Style="{StaticResource IconBtn}" Content="&#xE892;" Width="35" Height="42" FontSize="17" Margin="0,0,6,0" x:Name="RewindBtn" ToolTip="回到开头   Home" Click="Rewind"/>
+      <Button FontFamily="{StaticResource Icons}" Content="&#xE768;" Width="48" Height="42" FontSize="18" Padding="0" x:Name="PlayBtn" Click="PlayClick" ToolTip="播放 / 暂停   空格"/>
+      <Button Style="{StaticResource Accent}" Height="42" Width="135" Margin="10,0,0,0" x:Name="RecordBtn" Click="RecordClick" ToolTip="开始 / 停止录音   R">
+       <StackPanel Orientation="Horizontal">
+        <Border x:Name="RecordMark" Width="13" Height="13" CornerRadius="7" Background="#2B1513" VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock x:Name="RecordText" Text="开始录音" FontSize="15"/>
+       </StackPanel>
+      </Button>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="50,0,0,0">
+      <TextBlock Name="CurrentTime" FontSize="25" FontFamily="{StaticResource Mono}" Text="00:00.0"/>
+      <TextBlock Name="TotalTime" FontSize="14" FontFamily="{StaticResource Mono}" Margin="9,6,0,0" Foreground="{StaticResource Muted}" Text="/ 00:00"/>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <TextBlock Text="倒计时" FontSize="13" Foreground="{StaticResource Dim}" Margin="0,0,9,0"/>
+      <ComboBox x:Name="PreRoll" Width="86" SelectedIndex="2" SelectionChanged="DelayChanged">
+       <ComboBoxItem Content="关" Tag="0"/><ComboBoxItem Content="1 秒" Tag="1"/><ComboBoxItem Content="3 秒" Tag="3"/><ComboBoxItem Content="5 秒" Tag="5"/>
+      </ComboBox>
+     </StackPanel>
+    </Grid>
+    <Grid Grid.Row="5" x:Name="ListHeader">
+     <Border VerticalAlignment="Top" Background="{StaticResource Line}" Height="1"/>
+     <StackPanel x:Name="ListenTabs" Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center" AutomationProperties.Name="试听列表">
+      <TextBlock Text="试听" FontSize="16" FontWeight="Bold" Margin="0,0,9,0"/>
+      <Button x:Name="TakesTab" Style="{StaticResource Clear}" Tag="{x:Static local:AudioGroup.Take}" MinWidth="61" Padding="7,7" Click="SwitchGroup" Content="录音  0"/>
+      <Button x:Name="MastersTab" Style="{StaticResource Clear}" Tag="{x:Static local:AudioGroup.Master}" MinWidth="61" Padding="7,7" Margin="2,0" Click="SwitchGroup" Content="成品  0"/>
+      <Button x:Name="ReferencesTab" Style="{StaticResource Clear}" Tag="{x:Static local:AudioGroup.Reference}" MinWidth="61" Padding="7,7" Click="SwitchGroup" Content="原唱  0"/>
+      <Button x:Name="DryBtn" Style="{StaticResource Clear}" Click="ClearChoice" Content="只听伴奏" ToolTip="取消版本选择，返回伴奏轨" Margin="4,0,0,0"/>
+     </StackPanel>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
+      <StackPanel x:Name="NudgePanel" Orientation="Horizontal" Margin="0,0,4,0" Visibility="Collapsed">
+       <TextBlock Text="人声偏移" FontSize="12" Foreground="{StaticResource Dim}" Margin="0,0,4,0"/>
+       <Button Style="{StaticResource IconBtn}" Width="27" Content="&#xE738;" Click="Earlier" ToolTip="人声提前 10 毫秒，按住 Shift 调 1 毫秒"/>
+       <Button x:Name="OffsetText" Style="{StaticResource Clear}" Padding="0" Width="66" FontFamily="{StaticResource Mono}" Click="ResetOffset" ToolTip="点此恢复自动对齐"/>
+       <Button Style="{StaticResource IconBtn}" Width="27" Content="&#xE710;" Click="Later" ToolTip="人声推迟 10 毫秒，按住 Shift 调 1 毫秒"/>
+       <Button x:Name="ExportBtn" Style="{StaticResource Clear}" Click="ExportClick" Content="更新试听" ToolTip="按当前音量和偏移重新生成快速试听 MP3"/>
+      </StackPanel>
+      <Button x:Name="AddMixBtn" Style="{StaticResource Clear}" Click="AddMaster" Foreground="{StaticResource Mint}">
+       <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" FontSize="13" Text="&#xE710;" Margin="0,0,6,0"/><TextBlock Text="添加成品"/></StackPanel>
+      </Button>
+      <Button x:Name="TrashBtn" Style="{StaticResource Clear}" Click="ShowTrash" Content="回收站" ToolTip="查看和恢复本曲已删除的项目"/>
+     </StackPanel>
+    </Grid>
+    <ListBox Grid.Row="6" x:Name="Rows" SelectionChanged="ItemChanged" Margin="0,3,0,9">
+     <ListBox.ItemTemplate>
+      <DataTemplate>
+       <Grid Margin="10,0" Height="49" ToolTip="{Binding Path}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="39"/><ColumnDefinition Width="55"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="183"/><ColumnDefinition Width="55"/><ColumnDefinition Width="38"/><ColumnDefinition Width="38"/><ColumnDefinition Width="71"/></Grid.ColumnDefinitions>
+        <Button Style="{StaticResource IconBtn}" FontSize="14" Content="&#xE768;" Tag="{Binding}" Click="RowPlay" Foreground="#E7EBF1" ToolTip="从这一遍的起点试听"/>
+        <Border Grid.Column="1" Margin="0,0,12,0" Background="{Binding TypeBg}" CornerRadius="5" Padding="0,4" VerticalAlignment="Center"><TextBlock Text="{Binding Type}" FontSize="12" Foreground="{Binding Color}" HorizontalAlignment="Center"/></Border>
+        <TextBlock Grid.Column="2" Text="{Binding Name}" FontSize="14" FontWeight="Bold" Margin="0,0,8,0"/>
+        <TextBlock Grid.Column="3" Text="{Binding Flag}" Margin="0,0,12,0" Foreground="#FFC184" FontSize="12"/>
+        <TextBlock Grid.Column="4" Text="{Binding Details}" Foreground="{StaticResource Dim}" FontSize="12"/>
+        <TextBlock Grid.Column="5" Text="{Binding Duration}" FontFamily="{StaticResource Mono}" FontSize="13" Foreground="{StaticResource Dim}"/>
+        <Button Grid.Column="6" Style="{StaticResource IconBtn}" Tag="{Binding}" Click="Star" Content="{Binding Star}" Foreground="{Binding StarColor}" ToolTip="标星 / 取消标星"/>
+        <Button Grid.Column="7" Style="{StaticResource IconBtn}" Tag="{Binding}" Click="Reveal" Content="&#xE838;" ToolTip="在文件夹中查看"/>
+        <Button Grid.Column="8" Style="{StaticResource Clear}" Tag="{Binding}" Click="RemoveItem" Foreground="#EBA199" ToolTip="{Binding RemoveHint}" AutomationProperties.Name="{Binding RemoveLabel}">
+         <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" FontSize="13" Margin="0,0,5,0"/><TextBlock Text="{Binding RemoveLabel}"/></StackPanel>
+        </Button>
+       </Grid>
+      </DataTemplate>
+     </ListBox.ItemTemplate>
+    </ListBox>
+    <TextBlock x:Name="EmptyRows" Grid.Row="6" Text="录完自动保存，每一遍都会留在这里" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
+    <ContentControl x:Name="LyricHost" Grid.Row="5" Grid.RowSpan="2" Margin="0,0,0,12" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Visibility="Collapsed" Focusable="False"/>
+   </Grid>
+   <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="{StaticResource Line}" Background="#15191F" Padding="28,0">
+    <DockPanel>
+     <TextBlock DockPanel.Dock="Right" FontSize="12" Foreground="{StaticResource Muted}" Text="空格  播放 / 暂停      R  录音" Margin="12,0,0,0"/>
+     <TextBlock x:Name="Note" FontSize="12" Foreground="{StaticResource Dim}" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+    </DockPanel>
+   </Border>
+  </Grid>
+ </Grid>
+ </Border>
+</Window>
