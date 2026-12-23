@@ -31,9 +31,9 @@ Copy-RuntimeNotice 'Microsoft.NETCore.App.Runtime.win-x64' 'LICENSE.TXT' 'DotNet
 Copy-RuntimeNotice 'Microsoft.NETCore.App.Runtime.win-x64' 'THIRD-PARTY-NOTICES.TXT' 'DotNet-ThirdPartyNotices.txt'
 Copy-RuntimeNotice 'Microsoft.WindowsDesktop.App.Runtime.win-x64' 'LICENSE' 'WindowsDesktop-LICENSE.txt'
 [IO.Compression.ZipFile]::CreateFromDirectory($bundle,$archive,[IO.Compression.CompressionLevel]::Fastest,$false)
-dotnet run --project .\tests\Smoke.csproj -c Release -- $archive
-if($LASTEXITCODE){throw "Smoke tests failed"}
 $hash=(Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.ToLowerInvariant()
 Set-Content -LiteralPath ($archive+'.sha256') -Value ($hash+'  '+[IO.Path]::GetFileName($archive)) -Encoding ascii
+dotnet run --project .\tests\Smoke.csproj -c Release -- $archive
+if($LASTEXITCODE){throw "Smoke tests failed"}
 Write-Output "SHA256 $hash"
 Write-Output "Package $archive"

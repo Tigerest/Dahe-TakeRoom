@@ -45,36 +45,81 @@ internal sealed record ReleaseUpdate(Version Version,long Size,string Hash)
         throw new InvalidDataException("尚未提供 Windows x64 发布包。");
     }
     public static async Task<ReleaseUpdate> Check(CancellationToken token)
-        => Parse(await Http.GetStringAsync(Latest,token));
-
-    async Task Fetch(string path,IProgress<int> progress,CancellationToken token)
     {
-        Uri uri=new(DownloadUrl);
+        using var timeout=CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(TimeSpan.FromSeconds(10));
+        try { return Parse(await Http.GetStringAsync(Latest,timeout.Token)); }
+        catch(HttpRequestException) when(!token.IsCancellationRequested) { }
+        catch(OperationCanceledException) when(!token.IsCancellationRequested) { }
+        return await CheckViaSite(token);
+    }
+    // Shared networks may exhaust the unauthenticated REST quota. The public
+    // release redirect supplies the stable tag. Pin both assets to that tag.
+    internal static Version ReadTag(Uri? url)
+    {
+        string prefix=Site+"/releases/tag/v";
+        if(url==null || !url.IsAbsoluteUri || !url.AbsoluteUri.StartsWith(prefix,StringComparison.Ordinal)
+            || !Version.TryParse(url.AbsoluteUri[prefix.Length..],out var version)
+            || version.Build<0 || version.Revision>=0 || url.AbsoluteUri!=prefix+version)
+            throw new InvalidDataException("无法验证 GitHub 正式版本标签。");
+        return version;
+    }
+    internal static string ReadHash(string text)
+    {
+        var m=Regex.Match(text,@"\A([A-Fa-f0-9]{64})  "+Regex.Escape(Package)+@"\r?\n?\z");
+        if(!m.Success) throw new InvalidDataException("发布页校验文件格式不正确。");
+        return m.Groups[1].Value;
+    }
+    internal static async Task<ReleaseUpdate> CheckViaSite(CancellationToken token)
+    {
+        using var page=await Http.GetAsync(Site+"/releases/latest",HttpCompletionOption.ResponseHeadersRead,token);
+        if((int)page.StatusCode is not (301 or 302 or 303 or 307 or 308))
+            throw new IOException("未能取得 GitHub 正式版地址。");
+        var version=ReadTag(page.Headers.Location);
+        var url=$"{Site}/releases/download/v{version}/{Package}";
+        using var checksum=await Asset(url+".sha256",HttpMethod.Get,token);
+        await checksum.Content.LoadIntoBufferAsync(512,token);
+        var hash=ReadHash(await checksum.Content.ReadAsStringAsync(token));
+        using var package=await Asset(url,HttpMethod.Head,token);
+        if(package.Content.Headers.ContentLength is not long size || size<=0 || size>Limit)
+            throw new InvalidDataException("无法确认 GitHub 发布包大小。");
+        return new(version,size,hash);
+    }
+    static async Task<HttpResponseMessage> Asset(string url,HttpMethod method,CancellationToken token)
+    {
+        Uri uri=new(url);
         for(int hop=0;hop<4;hop++) {
             if(uri.Scheme!="https" || !uri.IsDefaultPort || uri.Host is not ("github.com"
                 or "release-assets.githubusercontent.com" or "objects.githubusercontent.com" or "github-releases.githubusercontent.com"))
                 throw new InvalidDataException("下载地址不属于 GitHub。");
-            using var response=await Http.GetAsync(uri,HttpCompletionOption.ResponseHeadersRead,token);
+            using var request=new HttpRequestMessage(method,uri);
+            var response=await Http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);
             if((int)response.StatusCode is 301 or 302 or 303 or 307 or 308 && response.Headers.Location!=null) {
-                uri=new Uri(uri,response.Headers.Location);
+                using(response) uri=new Uri(uri,response.Headers.Location);
                 continue;
             }
-            response.EnsureSuccessStatusCode();
-            await using var source=await response.Content.ReadAsStreamAsync(token);
-            await using var target=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None,81920,true);
-            byte[] buffer=new byte[131072];
-            int prior=-1;
-            while(true) {
-                int count=await source.ReadAsync(buffer,token);
-                if(count==0) break;
-                if(target.Length+count>Size) throw new InvalidDataException("更新包体积异常。");
-                await target.WriteAsync(buffer.AsMemory(0,count),token);
-                int percentage=(int)(target.Position*100/Size);
-                if(prior!=percentage) progress.Report(prior=percentage);
-            }
-            return;
+            if(response.IsSuccessStatusCode) return response;
+            using(response) response.EnsureSuccessStatusCode();
         }
         throw new IOException("GitHub 重定向次数过多。");
+    }
+    async Task Fetch(string path,IProgress<int> progress,CancellationToken token)
+    {
+        using var response=await Asset(DownloadUrl,HttpMethod.Get,token);
+        if(response.Content.Headers.ContentLength.HasValue && response.Content.Headers.ContentLength!=Size)
+            throw new InvalidDataException("GitHub 文件长度与发布记录不符。");
+        await using var source=await response.Content.ReadAsStreamAsync(token);
+        await using var target=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None,81920,true);
+        byte[] buffer=new byte[131072];
+        int prior=-1;
+        while(true) {
+            int count=await source.ReadAsync(buffer,token);
+            if(count==0) break;
+            if(target.Length+count>Size) throw new InvalidDataException("更新包体积异常。");
+            await target.WriteAsync(buffer.AsMemory(0,count),token);
+            int percentage=(int)(target.Position*100/Size);
+            if(prior!=percentage) progress.Report(prior=percentage);
+        }
     }
     // Install only the known executable. Never unpack directories, settings or a library.
     internal string Apply(string archive,string executable,Version installed)

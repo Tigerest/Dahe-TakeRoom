@@ -51,8 +51,16 @@ static class Smoke
             Assert(File.Exists(Path.Combine(backup!,"custom.txt")) && !File.Exists(Path.Combine(target,"custom.txt")),"preserve prior skill");
             var lrc=LyricSheet.Parse("[00:02.10]<00:02.10>春<00:02.60>天<00:03.10>");
             Assert(lrc.Lines.Single().HasWordTime && lrc.Lines[0].Text=="春天","enhanced LRC");
+            Assert(ReleaseUpdate.ReadTag(new Uri(ReleaseUpdate.Site+"/releases/tag/v1.5.0"))==new Version(1,5,0),"public release tag");
+            foreach(var uri in new []{"https://example.org/releases/tag/v1.5.0",ReleaseUpdate.Site+"/releases/tag/v1.5.0-rc1"}) {
+                try { ReleaseUpdate.ReadTag(new Uri(uri)); throw new Exception("bad tag accepted"); }
+                catch(InvalidDataException) { Assert(true,"reject untrusted or pre-release location"); }
+            }
+            try { ReleaseUpdate.ReadHash(new string('F',64)+"  other.zip"); throw new Exception("wrong file accepted"); }
+            catch(InvalidDataException) { Assert(true,"reject unrelated checksum"); }
             foreach(string file in args) {
                 var hash=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)));
+                Assert(ReleaseUpdate.ReadHash(File.ReadAllText(file+".sha256")).Equals(hash,StringComparison.OrdinalIgnoreCase),"release checksum");
                 var payload=JsonSerializer.Serialize(new {tag_name="v"+ReleaseUpdate.Current,draft=false,prerelease=false,
                     assets=new[]{new {name=ReleaseUpdate.Package,size=new FileInfo(file).Length,digest="sha256:"+hash}}});
                 var release=ReleaseUpdate.Parse(payload);

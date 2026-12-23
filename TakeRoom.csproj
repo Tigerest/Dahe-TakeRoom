@@ -9,7 +9,7 @@
     <AssemblyName>大河录歌房</AssemblyName>
     <ApplicationIcon Condition="Exists('app.ico')">app.ico</ApplicationIcon>
     <Product>大河录歌房</Product>
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
